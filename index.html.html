@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乒乓球左推右攻训练模拟器 - 增强版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .court-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #2b5d2b;
+            border: 4px solid #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 25px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .court-line {
+            position: absolute;
+            background: #fff;
+        }
+        
+        .center-line {
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            transform: translateX(-50%);
+        }
+        
+        .end-line {
+            width: 100%;
+            height: 2px;
+        }
+        
+        .top-line {
+            top: 0;
+        }
+        
+        .bottom-line {
+            bottom: 0;
+        }
+        
+        .net {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 4px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                #fff,
+                #fff 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            transform: translateX(-50%);
+        }
+        
+        .paddle {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            background: rgba(139, 69, 19, 0.8);
+            border: 2px solid #8B4513;
+            border-radius: 10px;
+            bottom: 50%;
+            transform: translateY(50%);
+            transition: transform 0.3s ease;
+            z-index: 5;
+        }
+        
+        .forehand-paddle {
+            left: 20%;
+        }
+        
+        .backhand-paddle {
+            left: 70%;
+        }
+        
+        .trainer-paddle {
+            left: 80%;
+            background: rgba(69, 139, 116, 0.8);
+            border: 2px solid #458B74;
+        }
+        
+        .ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #ffcc00;
+            border-radius: 50%;
+            bottom: 50%;
+            left: 45%;
+            transform: translate(-50%, 50%);
+            transition: all 0.5s cubic-bezier(0.42, 0, 0.58, 1);
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+        }
+        
+        .stats-panel {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 15px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .control-group {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 15px;
+        }
+        
+        h3 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider-container {
+            margin-bottom: 15px;
+        }
+        
+        .slider-value {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #ffcc00;
+            margin-left: 10px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(to right, #4CAF50, #FFC107, #F44336);
+            border-radius: 10px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .shot-btn {
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            color: white;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(to right, #F44336, #D32F2F);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            height: 40px;
+            margin: 15px 0;
+            padding: 8px;
+            border-radius: 10px;
+            transition: all 0.5s ease;
+        }
+        
+        .on-table {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+        }
+        
+        .out {
+            background: rgba(244, 67, 54, 0.3);
+            color: #F44336;
+        }
+        
+        .net {
+            background: rgba(255, 152, 0, 0.3);
+            color: #FF9800;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .qr-code {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+        }
+        
+        .qr-placeholder {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .court-container {
+                height: 250px;
+            }
+            
+            .stats-panel {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>乒乓球左推右攻训练模拟器 - 增强版</h1>
+        <p class="description">调整正手和反手拍面角度，与AI陪练进行多回合练习，提高您的击球技术</p>
+    </header>
+    
+    <div class="container">
+        <div class="stats-panel">
+            <div class="stat">
+                <div class="stat-value" id="rally-count">0</div>
+                <div class="stat-label">连续击球</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="success-rate">100%</div>
+                <div class="stat-label">成功率</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="total-shots">0</div>
+                <div class="stat-label">总击球数</div>
+            </div>
+        </div>
+        
+        <div class="court-container">
+            <div class="court-line center-line"></div>
+            <div class="court-line end-line top-line"></div>
+            <div class="court-line end-line bottom-line"></div>
+            <div class="net"></div>
+            <div class="paddle forehand-paddle"></div>
+            <div class="paddle backhand-paddle"></div>
+            <div class="paddle trainer-paddle"></div>
+            <div class="ball" id="ball"></div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <h3><i class="fas fa-hand-paper"></i> 正手攻球角度</h3>
+                <div class="slider-container">
+                    <span>拍面角度：</span>
+                    <span class="slider-value" id="forehand-value">0°</span>
+                    <input type="range" id="forehand-slider" min="-90" max="90" value="0">
+                </div>
+                <div>
+                    <span>过于下压(-90°)</span>
+                    <span style="float: right">过于仰拍(90°)</span>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-hand-back-fist"></i> 反手推挡角度</h3>
+                <div class="slider-container">
+                    <span>拍面角度：</span>
+                    <span class="slider-value" id="backhand-value">0°</span>
+                    <input type="range" id="backhand-slider" min="-90" max="90" value="0">
+                </div>
+                <div>
+                    <span>过于下压(-90°)</span>
+                    <span style="float: right">过于仰拍(90°)</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="action-btn shot-btn" id="shot-btn">
+                <i class="fas fa-play"></i> 开始连续击球
+            </button>
+            <button class="action-btn reset-btn" id="reset-btn">
+                <i class="fas fa-redo"></i> 重置
+            </button>
+        </div>
+        
+        <div class="result" id="result">准备开始训练...</div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> 使用说明</h3>
+            <ul>
+                <li>调整正手和反手的拍面角度滑块（-90° 到 90°）</li>
+                <li>点击"开始连续击球"按钮开始与AI陪练进行多回合练习</li>
+                <li>AI陪练固定在反手位，总能将球回击到合适位置</li>
+                <li>绿色轨迹表示球成功上台，红色表示出界，橙色表示下网</li>
+                <li>尝试找到最佳角度，使连续击球次数最大化</li>
+            </ul>
+        </div>
+        
+        <div class="qr-code">
+            <h3><i class="fas fa-qrcode"></i> 扫描二维码分享</h3>
+            <div class="qr-placeholder">
+                <span>二维码图像位置</span>
+            </div>
+            <p>使用手机扫描二维码体验</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const forehandSlider = document.getElementById('forehand-slider');
+            const backhandSlider = document.getElementById('backhand-slider');
+            const forehandValue = document.getElementById('forehand-value');
+            const backhandValue = document.getElementById('backhand-value');
+            const shotBtn = document.getElementById('shot-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const result = document.getElementById('result');
+            const ball = document.getElementById('ball');
+            const rallyCount = document.getElementById('rally-count');
+            const successRate = document.getElementById('success-rate');
+            const totalShots = document.getElementById('total-shots');
+            
+            // 训练状态变量
+            let isTraining = false;
+            let rallyCounter = 0;
+            let successfulShots = 0;
+            let totalShotCount = 0;
+            let trainingInterval = null;
+            
+            // 更新滑块值显示
+            forehandSlider.addEventListener('input', function() {
+                forehandValue.textContent = `${this.value}°`;
+                updatePaddleAngle('forehand', this.value);
+            });
+            
+            backhandSlider.addEventListener('input', function() {
+                backhandValue.textContent = `${this.value}°`;
+                updatePaddleAngle('backhand', this.value);
+            });
+            
+            // 更新球拍角度
+            function updatePaddleAngle(type, value) {
+                const paddle = document.querySelector(`.${type}-paddle`);
+                const rotation = value;
+                paddle.style.transform = `translateY(50%) rotate(${rotation}deg)`;
+            }
+            
+            // 开始连续击球训练
+            shotBtn.addEventListener('click', function() {
+                if (isTraining) {
+                    stopTraining();
+                    shotBtn.innerHTML = '<i class="fas fa-play"></i> 开始连续击球';
+                } else {
+                    startTraining();
+                    shotBtn.innerHTML = '<i class="fas fa-stop"></i> 停止训练';
+                }
+                isTraining = !isTraining;
+            });
+            
+            // 重置训练
+            resetBtn.addEventListener('click', function() {
+                stopTraining();
+                resetTrainingStats();
+                shotBtn.innerHTML = '<i class="fas fa-play"></i> 开始连续击球';
+                isTraining = false;
+                result.textContent = '训练已重置';
+                result.className = 'result';
+                
+                // 重置球的位置
+                resetBallPosition();
+            });
+            
+            // 开始训练
+            function startTraining() {
+                // 禁用滑块
+                forehandSlider.disabled = true;
+                backhandSlider.disabled = true;
+                
+                // 开始训练循环
+                trainingInterval = setInterval(function() {
+                    simulateShot();
+                }, 1500); // 每1.5秒一次击球
+            }
+            
+            // 停止训练
+            function stopTraining() {
+                if (trainingInterval) {
+                    clearInterval(trainingInterval);
+                    trainingInterval = null;
+                }
+                
+                // 启用滑块
+                forehandSlider.disabled = false;
+                backhandSlider.disabled = false;
+            }
+            
+            // 重置训练统计
+            function resetTrainingStats() {
+                rallyCounter = 0;
+                successfulShots = 0;
+                totalShotCount = 0;
+                updateStats();
+            }
+            
+            // 更新统计信息
+            function updateStats() {
+                rallyCount.textContent = rallyCounter;
+                totalShots.textContent = totalShotCount;
+                
+                if (totalShotCount > 0) {
+                    const rate = Math.round((successfulShots / totalShotCount) * 100);
+                    successRate.textContent = `${rate}%`;
+                } else {
+                    successRate.textContent = '100%';
+                }
+            }
+            
+            // 重置球的位置
+            function resetBallPosition() {
+                ball.style.transition = 'none';
+                ball.style.bottom = '50%';
+                ball.style.left = '45%';
+                ball.style.transform = 'translate(-50%, 50%)';
+            }
+            
+            // 模拟一次击球
+            function simulateShot() {
+                totalShotCount++;
+                
+                // 获取角度值
+                const forehandAngle = parseInt(forehandSlider.value);
+                const backhandAngle = parseInt(backhandSlider.value);
+                
+                // 计算综合角度（简单平均）
+                const avgAngle = (forehandAngle + backhandAngle) / 2;
+                
+                // 根据角度确定球的轨迹和结果
+                let trajectory, resultText, resultClass, isSuccessful;
+                
+                if (avgAngle > 45) {
+                    // 角度过大，球出界
+                    trajectory = {
+                        bottom: '90%',
+                        left: '90%'
+                    };
+                    resultText = '出界！角度过大';
+                    resultClass = 'out';
+                    isSuccessful = false;
+                } else if (avgAngle < -45) {
+                    // 角度过小，球下网
+                    trajectory = {
+                        bottom: '30%',
+                        left: '55%'
+                    };
+                    resultText = '下网！角度过小';
+                    resultClass = 'net';
+                    isSuccessful = false;
+                } else if (avgAngle > 20) {
+                    // 角度偏大，球出台但轨迹较长
+                    trajectory = {
+                        bottom: '80%',
+                        left: '85%'
+                    };
+                    resultText = '出界！角度稍大';
+                    resultClass = 'out';
+                    isSuccessful = false;
+                } else if (avgAngle < -20) {
+                    // 角度偏小，球勉强过网
+                    trajectory = {
+                        bottom: '40%',
+                        left: '60%'
+                    };
+                    resultText = '勉强过网';
+                    resultClass = 'net';
+                    isSuccessful = false;
+                } else {
+                    // 角度合适，球上台
+                    trajectory = {
+                        bottom: '70%',
+                        left: '75%'
+                    };
+                    resultText = '好球！完美上台';
+                    resultClass = 'on-table';
+                    isSuccessful = true;
+                    successfulShots++;
+                }
+                
+                // 更新连续击球计数
+                if (isSuccessful) {
+                    rallyCounter++;
+                } else {
+                    rallyCounter = 0;
+                }
+                
+                // 更新统计信息
+                updateStats();
+                
+                // 显示结果
+                result.textContent = resultText;
+                result.className = 'result ' + resultClass;
+                
+                // 重置球的位置
+                resetBallPosition();
+                
+                // 强制重绘
+                void ball.offsetWidth;
+                
+                // 应用动画 - 主练击球
+                ball.style.transition = 'all 0.5s cubic-bezier(0.42, 0, 0.58, 1)';
+                setTimeout(() => {
+                    ball.style.bottom = trajectory.bottom;
+                    ball.style.left = trajectory.left;
+                    
+                    // AI陪练回击（如果球上台）
+                    if (isSuccessful) {
+                        setTimeout(() => {
+                            // 重置球的位置
+                            resetBallPosition();
+                            void ball.offsetWidth;
+                            
+                            // AI回击动画
+                            ball.style.transition = 'all 0.5s cubic-bezier(0.42, 0, 0.58, 1)';
+                            setTimeout(() => {
+                                ball.style.bottom = '50%';
+                                ball.style.left = '45%';
+                            }, 50);
+                        }, 600);
+                    }
+                }, 50);
+            }
+        });
+    </script>
+</body>
+</html>
